@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>OnePage - {loja}</title>
+</head>
+<body style="font-family: Arial, sans-serif; color: #263746; font-size: 15px;">
+    <h2 style="color: #294D69;">OnePage | {loja}</h2>
+    <p style="color: #64748B;">Data de referência: {data_referencia}</p>
+    <p>Bom dia, {nome}!</p>
+    <p>Segue o desempenho da loja <strong>{loja}</strong> referente ao dia {data_referencia}.</p>
+    <h3 style="color: #294D69;">Resultado diário</h3>
+    <table cellpadding="10" cellspacing="0" width="100%" style="max-width: 640px; border-collapse: collapse; text-align: right;">
+        <tr style="background-color: #294D69; color: #FFFFFF;">
+            <th align="left">Indicador</th><th>Valor dia</th><th>Meta dia</th><th align="center">Cenário</th>
+        </tr>
+        <tr style="background-color: #F1F5F9;">
+            <td align="left">Faturamento</td><td>{faturamento_dia}</td><td>R$ 1.000,00</td>
+            <td align="center" style="color: {cor_faturamento_dia}; font-weight: bold;">{status_faturamento_dia}</td>
+        </tr>
+        <tr>
+            <td align="left">Diversidade de produtos</td><td>{diversidade_dia}</td><td>4</td>
+            <td align="center" style="color: {cor_diversidade_dia}; font-weight: bold;">{status_diversidade_dia}</td>
+        </tr>
+        <tr style="background-color: #F1F5F9;">
+            <td align="left">Ticket médio por venda</td><td>{ticket_dia}</td><td>R$ 500,00</td>
+            <td align="center" style="color: {cor_ticket_dia}; font-weight: bold;">{status_ticket_dia}</td>
+        </tr>
+    </table>
+
+    <h3 style="color: #294D69;">Resultado anual</h3>
+    <table cellpadding="10" cellspacing="0" width="100%" style="max-width: 640px; border-collapse: collapse; text-align: right;">
+        <tr style="background-color: #294D69; color: #FFFFFF;">
+            <th align="left">Indicador</th><th>Valor ano</th><th>Meta ano</th><th align="center">Cenário</th>
+        </tr>
+        <tr style="background-color: #F1F5F9;">
+            <td align="left">Faturamento</td><td>{faturamento_ano}</td><td>R$ 1.650.000,00</td>
+            <td align="center" style="color: {cor_faturamento_ano}; font-weight: bold;">{status_faturamento_ano}</td>
+        </tr>
+        <tr>
+            <td align="left">Diversidade de produtos</td><td>{diversidade_ano}</td><td>120</td>
+            <td align="center" style="color: {cor_diversidade_ano}; font-weight: bold;">{status_diversidade_ano}</td>
+        </tr>
+        <tr style="background-color: #F1F5F9;">
+            <td align="left">Ticket médio por venda</td><td>{ticket_ano}</td><td>R$ 500,00</td>
+            <td align="center" style="color: {cor_ticket_ano}; font-weight: bold;">{status_ticket_ano}</td>
+        </tr>
+    </table>
+    <p>Segue em anexo a planilha com os dados da loja para mais detalhes.<br>
+    Qualquer dúvida, estou à disposição.</p>
+    <p>Atenciosamente,<br>{remetente}</p>
+</body>
+</html>
