@@ -1,67 +1,48 @@
 # Automação de Relatórios Comerciais — OnePage
 
-Projeto de automação de indicadores comerciais com Python, desenvolvido a partir de um desafio educacional de análise de dados. A solução transforma dados de vendas de uma rede de 25 lojas em relatórios individuais de desempenho e rankings consolidados para a diretoria.
+Desenvolvi esta automação em Python para acompanhar o desempenho de 25 lojas em um desafio de curso. A partir das vendas, o notebook gera **25 relatórios individuais e um resumo para a diretoria**.
 
-## Objetivo
+Cada gerente recebe os indicadores da sua loja e uma planilha com as vendas. A diretoria recebe os destaques do dia e do ano, com os dois rankings de faturamento em Excel.
 
-Automatizar uma rotina de acompanhamento comercial, reduzindo o trabalho manual de calcular indicadores, preparar planilhas e distribuir relatórios por e-mail.
+## Exemplos dos relatórios
 
-## Fluxo da automação
+Testei o envio por SMTP com endereços vinculados à minha própria conta.
 
-1. Leitura das bases de vendas, lojas e contatos.
-2. Integração e transformação dos dados com Pandas.
-3. Separação e exportação das vendas de cada loja em arquivos Excel.
-4. Cálculo dos indicadores diários e anuais e comparação com as metas.
-5. Geração de relatórios OnePage personalizados em HTML, com sinalização visual de desempenho.
-6. Geração dos rankings de faturamento diário e anual.
-7. Distribuição dos relatórios individuais e do resumo da diretoria por SMTP, com os respectivos anexos.
+### OnePage por loja
 
-## Indicadores de desempenho
+Em 26/12/2019, a loja Novo Shopping Ribeirão Preto faturou **R$ 3.400,00** e atingiu as três metas diárias. O relatório sinaliza em verde as metas atingidas, em vermelho os resultados abaixo da meta e em cinza o ticket médio indisponível.
 
-| Indicador | Regra de cálculo | Meta diária | Meta anual |
+![OnePage com indicadores diários e anuais de uma loja](imagens/onepage.png)
+
+### Resumo da diretoria
+
+O Salvador Shopping liderou o dia com **R$ 3.950,00**. Na outra ponta, o e-mail mostra o Iguatemi Esplanada, uma das lojas que ficaram empatadas com **R$ 0,00** de faturamento. Os rankings completos seguem em anexo.
+
+![Resumo da diretoria com os rankings diário e anual em anexo](imagens/diretoria.png)
+
+## Indicadores e metas
+
+| Indicador | Cálculo por loja e período | Meta diária | Meta anual |
 | --- | --- | ---: | ---: |
-| Faturamento | Soma do valor final das vendas | R$ 1.000,00 | R$ 1.650.000,00 |
+| Faturamento | Soma de `Valor Final` | R$ 1.000,00 | R$ 1.650.000,00 |
 | Diversidade de produtos | Contagem de produtos distintos vendidos | 4 | 120 |
-| Ticket médio por venda | Faturamento dividido pela quantidade de vendas distintas | R$ 500,00 | R$ 500,00 |
+| Ticket médio por venda | Faturamento dividido pelo número de vendas distintas | R$ 500,00 | R$ 500,00 |
 
-### Referência temporal
+Uma venda pode ocupar várias linhas na planilha. Por isso, calculo o ticket médio contando cada `Código Venda` uma única vez por loja e período.
 
-A data de referência é a data mais recente disponível na base geral de vendas (`df_agrupado["Data"].max()`). Essa mesma data é utilizada nos OnePages de todas as lojas, no ranking diário, nos assuntos dos e-mails e nos nomes dos arquivos individuais de backup. Assim, os resultados diários são comparáveis, mesmo quando uma loja não registra vendas nesse dia.
+### Como comparo as lojas no mesmo dia
 
-Lojas sem vendas na data de referência apresentam faturamento e diversidade iguais a zero, ticket médio indisponível (`N/D`) e faturamento zero no ranking diário. Os indicadores anuais e o ranking anual consideram a base de vendas de um único ano.
+Uso a **data mais recente da base completa de vendas** nos relatórios de todas as lojas, no ranking diário, nos assuntos dos e-mails e nos nomes das planilhas individuais.
 
-Os indicadores são apresentados em HTML, com sinalização verde para metas atingidas, vermelha para metas não atingidas e cinza para ticket médio indisponível. A diretoria recebe um resumo das melhores e piores lojas por faturamento, acompanhado dos dois rankings em Excel.
+Se uma loja não tem vendas registradas nessa data, ela permanece no ranking diário com faturamento zero. A diversidade de produtos também fica em zero e o ticket médio aparece como `N/D`.
 
-## Tecnologias utilizadas
+O cálculo anual considera todas as vendas do arquivo. A versão atual espera dados de um único ano.
 
-- **Python e Pandas:** integração, transformação, agregação e cálculo de indicadores.
-- **OpenPyXL:** leitura e exportação de arquivos Excel por meio do Pandas.
-- **Pathlib:** manipulação de arquivos e diretórios.
-- **HTML e CSS inline:** apresentação dos relatórios personalizados.
-- **EmailMessage, smtplib, ssl e mimetypes:** composição, anexação e transmissão das mensagens.
-- **python-dotenv e getpass:** configuração do ambiente e entrada protegida da credencial SMTP.
-- **Jupyter Notebook:** ambiente de desenvolvimento e testes.
+## Como funciona
 
-## Resultados da automação
-
-A automação gera relatórios personalizados para os gerentes
-das 25 lojas e um relatório consolidado para a diretoria.
-
-### OnePage — Relatório individual por loja
-
-Relatório HTML enviado por e-mail, contendo indicadores diários
-e anuais, comparação com as metas, sinalização de desempenho
-e planilha Excel com os dados da respectiva loja.
-
-![Relatório OnePage](imagens/onepage.png)
-
-### Relatório executivo — Diretoria
-
-E-mail consolidado contendo as melhores e piores lojas em
-faturamento diário e anual, acompanhado dos dois rankings
-em formato Excel.
-
-![Relatório da diretoria](imagens/diretoria.png)
+1. O Pandas cruza as vendas com o cadastro de lojas, calcula os indicadores e monta os rankings.
+2. O notebook usa `pathlib` para organizar as pastas e `openpyxl`, via Pandas, para gerar as planilhas.
+3. O modelo HTML com CSS inline apresenta os resultados de cada loja. O Python monta as mensagens e os anexos com `EmailMessage` e faz o envio por SMTP com `smtplib` e `ssl`.
 
 ## Organização do projeto
 
@@ -70,62 +51,64 @@ automacao-onepage/
 ├── imagens/
 │   ├── onepage.png
 │   └── diretoria.png
-├── src/
+├── src/                # Notebook da automação e modelo onepage.html
 ├── .env.example
 ├── .gitignore
 └── README.md
 ```
 
-As pastas de dados podem precisar ser criadas localmente. Os arquivos de entrada e saída não fazem parte da distribuição pública.
+As bases do curso e os arquivos gerados ficam fora do repositório público.
 
 ## Como executar
 
 ### 1. Preparar o ambiente
 
-É recomendado utilizar Python 3.12 ou superior. Em um ambiente virtual, instale as dependências:
+Recomendo Python 3.12 ou superior. Em um ambiente virtual, instale as dependências com o comando abaixo.
 
 ```bash
 python -m pip install pandas openpyxl python-dotenv notebook
 ```
 
-### 2. Preparar as bases locais
+### 2. Preparar os dados
 
-Os arquivos originais do curso não são distribuídos neste repositório. Para executar a automação, utilize bases próprias ou dados sintéticos compatíveis com as seguintes colunas mínimas utilizadas pelo código:
+Crie a pasta `dados/brutos/` na raiz do projeto, ao lado de `src/`. Use arquivos próprios ou sintéticos com as seguintes colunas.
 
-| Arquivo em `dados/brutos/` | Colunas utilizadas |
+| Arquivo | Colunas necessárias |
 | --- | --- |
 | `Vendas.xlsx` | `ID Loja`, `Data`, `Produto`, `Código Venda`, `Valor Final` |
 | `Lojas.csv` | `ID Loja`, `Loja` |
 | `Emails.xlsx` | `Loja`, `Gerente`, `E-mail` |
 
-O CSV é lido com separador `;` e codificação `latin-1`. A base de contatos deve incluir uma linha para a diretoria, identificada por `Gerente = Diretoria`. Utilize exclusivamente endereços próprios ou autorizados. A versão inicial pressupõe uma base de vendas de um único ano e cadastros de lojas e gerentes consistentes.
+Salve `Lojas.csv` com separador `;` e codificação `latin-1`. Em `Emails.xlsx`, inclua uma linha com `Diretoria` na coluna `Gerente`. Use apenas endereços próprios ou autorizados.
 
 ### 3. Configurar o e-mail
 
-Copie `.env.example` para `.env` na raiz do projeto. Informe seu endereço Gmail e mantenha `ENVIAR_EMAILS=false` durante a conferência inicial.
+Copie `.env.example` para `.env` na raiz do projeto. Preencha `SMTP_EMAIL` com seu endereço Gmail e mantenha `ENVIAR_EMAILS=false` na primeira execução.
 
-Para testar o envio real, habilite a autenticação adequada na sua conta Google e utilize uma senha de aplicativo, quando disponível. A credencial é solicitada de forma interativa com `getpass`; ela não deve ser escrita no código ou enviada ao GitHub.
-
-Habilite `ENVIAR_EMAILS=true` somente quando estiver pronto para enviar mensagens de teste. A configuração de publicação direciona os testes à conta autenticada; não é necessário enviar mensagens a terceiros para demonstrar o funcionamento.
+Para testar o envio, confira os destinatários e os anexos antes de mudar para `ENVIAR_EMAILS=true`. A configuração de teste direciona as mensagens à conta autenticada. Informe a senha de aplicativo pelo `getpass` quando o notebook solicitar. Mantenha o `.env` e as credenciais fora do Git.
 
 ### 4. Executar a automação
 
-Abra o notebook a partir do diretório `scripts/`, mantendo `onepage.html` nessa pasta. Execute as células em ordem. Os relatórios individuais serão gerados em `dados/saida/lojas/` e os rankings em `dados/saida/diretoria/`.
+Na raiz do projeto, abra o terminal e execute os comandos abaixo.
 
-## Resultados e evidências
+```bash
+cd src
+jupyter notebook
+```
 
-Durante o desenvolvimento, foram gerados relatórios individuais das 25 lojas e um relatório consolidado da diretoria com dois anexos de ranking. O envio SMTP foi testado em ambiente controlado, utilizando uma conta própria e endereços de teste associados a ela.
+Abra o notebook da automação e execute as células em ordem. Mantenha o arquivo `onepage.html` na mesma pasta do notebook, em `src/`.
 
-Os envios foram demonstrados durante o desenvolvimento. A padronização temporal foi incorporada posteriormente ao código; as evidências da versão anterior não comprovam a correção dessa alteração. A confirmação do envio não substitui a validação dos dados, da correspondência dos anexos ou dos critérios de cálculo.
+Os caminhos de saída são relativos à raiz do projeto.
 
-## Limitações e próximos passos
+| Pasta | Arquivos gerados |
+| --- | --- |
+| `dados/saida/lojas/` | Planilhas de vendas por loja |
+| `dados/saida/diretoria/` | Rankings de faturamento diário e anual |
 
-Esta é uma versão de portfólio e aprendizado, não uma solução de produção. A referência temporal é compartilhada entre os relatórios e o ranking diário. A versão pressupõe que a base de vendas contenha um único ano; bases com vários anos exigirão um filtro anual explícito.
+## Próximos passos
 
-Outras melhorias planejadas incluem validações de cardinalidade e preservação do faturamento após a integração das bases, conferência dos anexos por loja e tratamento de falhas de envio. O projeto será refinado incrementalmente por meio de novos commits.
-
-## Contexto de desenvolvimento
-
-Projeto desenvolvido como exercício prático de automação e análise de dados, com uso de documentação e assistência de IA para apoio em HTML, integração SMTP e diagnóstico de falhas. As bases do desafio não são redistribuídas por questões de privacidade e de autorização de uso.
+- Permitir a seleção do ano de análise em bases com vários anos.
+- Conferir a quantidade de itens e o faturamento por loja antes e depois da junção com o cadastro de lojas.
+- Registrar falhas de envio por destinatário e permitir o reenvio das mensagens pendentes.
 
 **Autor:** Victor Almeida
